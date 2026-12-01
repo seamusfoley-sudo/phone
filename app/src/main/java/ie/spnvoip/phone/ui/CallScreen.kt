@@ -151,7 +151,6 @@ fun CallScreen(call: CallUi) {
                     Dialpad(
                         onKey = { SipManager.sendDtmf(it.first()) },
                         keyColor = Color.White.copy(alpha = 0.10f),
-                        borderColor = Color.Transparent,
                         digitColor = Color.White,
                         lettersColor = Soft,
                     )

@@ -207,6 +207,11 @@ object SipManager {
         dial(if (ext.isEmpty()) cfg.pickupCode else cfg.directedPickupPrefix + ext)
     }
 
+    /** FusionPBX voicemail main menu (also the Asterisk/FreePBX default). */
+    private const val VOICEMAIL_CODE = "*97"
+
+    fun dialVoicemail() = dial(VOICEMAIL_CODE)
+
     /** Blind transfer (SIP REFER): the PBX connects the caller to [target] and our leg ends. */
     fun transfer(target: String): Boolean {
         val c = core.currentCall ?: return false

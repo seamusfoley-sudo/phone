@@ -2,9 +2,9 @@
     <string name="app_name">SPN</string>
     <string name="settings">Settings</string>
     <string name="account">Account</string>
-    <string name="username">Username / extension</string>
+    <string name="username">Extension</string>
     <string name="password">Password</string>
-    <string name="server">Server (domain or domain:port)</string>
+    <string name="server">Server</string>
     <string name="advanced">Advanced</string>
     <string name="hide_advanced">Hide advanced</string>
     <string name="transport">Transport</string>
@@ -26,9 +26,9 @@
     <string name="calling">Calling %1$s…</string>
     <string name="in_call_with">In call with %1$s</string>
     <string name="call_ended">Call ended</string>
-    <string name="status_not_configured">No account</string>
+    <string name="status_not_configured">Signed out</string>
     <string name="status_connecting">Connecting…</string>
-    <string name="status_registered">Registered</string>
+    <string name="status_registered">Connected</string>
     <string name="status_failed">Registration failed</string>
     <string name="status_offline">Offline</string>
     <string name="channel_status">Connection status</string>
@@ -55,4 +55,20 @@
     <string name="tab_recents_missed">Recents (%1$d)</string>
     <string name="enter_number">Enter a number</string>
     <string name="no_recents">No calls yet</string>
+    <string name="active_account">Active Account</string>
+    <string name="brand_subtitle">Business Phone</string>
+    <string name="tab_contacts">Contacts</string>
+    <string name="tab_dial">Dial</string>
+    <string name="voicemail">Voicemail</string>
+    <string name="battery_banner_title">Background calls may be blocked</string>
+    <string name="battery_banner_body">Tap to keep SPN awake for incoming calls.</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="sign_in">Sign in</string>
+    <string name="save_changes">Save changes</string>
+    <string name="sign_out">Sign out</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="search_contacts">Search contacts</string>
+    <string name="no_contacts">No contacts found</string>
+    <string name="contacts_permission">Allow access to your contacts to call them from SPN.</string>
 </resources>

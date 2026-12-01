@@ -8,35 +8,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // SPN brand palette
-val Navy = Color(0xFF0B2545)       // header, call screen
-val NavyDeep = Color(0xFF071A33)
-val Brand = Color(0xFF1E6FD9)      // accent blue
-val CallGreen = Color(0xFF22A55B)
+val Brand = Color(0xFF1F6FE5)      // primary blue: call button, Dial tab, Sign in
+val BrandDark = Color(0xFF1557C0)
+val Navy = Color(0xFF0F2D5E)       // in-call screen
+val CallGreen = Color(0xFF1E9E57)
 val HangRed = Color(0xFFE5484D)
-val Amber = Color(0xFFF2A900)
+val Amber = Color(0xFFE09A00)
+
+// Status pills
+val OkBg = Color(0xFFDDF3E6); val OkFg = Color(0xFF1E8E4B)
+val WarnBg = Color(0xFFFDF0D5); val WarnFg = Color(0xFF9A6A00)
+val BadBg = Color(0xFFFBE1E1); val BadFg = Color(0xFFB42318)
 
 private val Light = lightColorScheme(
     primary = Brand,
     onPrimary = Color.White,
-    secondaryContainer = Color(0xFFDCE8FA),
-    onSecondaryContainer = Navy,
-    background = Color(0xFFF4F6FA),
+    secondaryContainer = Color(0xFFE3EDFC),
+    onSecondaryContainer = BrandDark,
+    background = Color.White,
     surface = Color.White,
-    surfaceVariant = Color(0xFFEDF1F7),
-    onSurfaceVariant = Color(0xFF5B6678),
-    outlineVariant = Color(0xFFDDE3EC),
+    surfaceVariant = Color(0xFFF4F5F7),     // header + bottom bar
+    onSurface = Color(0xFF1B1F24),
+    onSurfaceVariant = Color(0xFF6B7280),
+    outlineVariant = Color(0xFFE5E7EB),
 )
 
 private val Dark = darkColorScheme(
-    primary = Color(0xFF6EA8FF),
-    onPrimary = NavyDeep,
+    primary = Color(0xFF5B9BFF),
+    onPrimary = Color(0xFF071A33),
     secondaryContainer = Color(0xFF1B3358),
     onSecondaryContainer = Color(0xFFDCE8FA),
-    background = Color(0xFF0D1420),
-    surface = Color(0xFF131C2B),
-    surfaceVariant = Color(0xFF1C2638),
-    onSurfaceVariant = Color(0xFF9AA6BA),
-    outlineVariant = Color(0xFF2A364A),
+    background = Color(0xFF0F1115),
+    surface = Color(0xFF0F1115),
+    surfaceVariant = Color(0xFF1A1D23),
+    onSurface = Color(0xFFE8EAED),
+    onSurfaceVariant = Color(0xFF9AA1AC),
+    outlineVariant = Color(0xFF2A2F37),
 )
 
 @Composable
