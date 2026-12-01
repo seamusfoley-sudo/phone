@@ -7,23 +7,36 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val Brand = Color(0xFF1565C0)
-val CallGreen = Color(0xFF2E9E5B)
-val HangRed = Color(0xFFD93A3A)
-val Amber = Color(0xFFE0A100)
+// SPN brand palette
+val Navy = Color(0xFF0B2545)       // header, call screen
+val NavyDeep = Color(0xFF071A33)
+val Brand = Color(0xFF1E6FD9)      // accent blue
+val CallGreen = Color(0xFF22A55B)
+val HangRed = Color(0xFFE5484D)
+val Amber = Color(0xFFF2A900)
 
 private val Light = lightColorScheme(
     primary = Brand,
-    background = Color(0xFFF7F9FC),
-    surface = Color(0xFFF7F9FC),
-    surfaceVariant = Color(0xFFE9EEF5),
+    onPrimary = Color.White,
+    secondaryContainer = Color(0xFFDCE8FA),
+    onSecondaryContainer = Navy,
+    background = Color(0xFFF4F6FA),
+    surface = Color.White,
+    surfaceVariant = Color(0xFFEDF1F7),
+    onSurfaceVariant = Color(0xFF5B6678),
+    outlineVariant = Color(0xFFDDE3EC),
 )
 
 private val Dark = darkColorScheme(
-    primary = Color(0xFF7FB2FF),
-    background = Color(0xFF0F1318),
-    surface = Color(0xFF0F1318),
-    surfaceVariant = Color(0xFF1E252E),
+    primary = Color(0xFF6EA8FF),
+    onPrimary = NavyDeep,
+    secondaryContainer = Color(0xFF1B3358),
+    onSecondaryContainer = Color(0xFFDCE8FA),
+    background = Color(0xFF0D1420),
+    surface = Color(0xFF131C2B),
+    surfaceVariant = Color(0xFF1C2638),
+    onSurfaceVariant = Color(0xFF9AA6BA),
+    outlineVariant = Color(0xFF2A364A),
 )
 
 @Composable

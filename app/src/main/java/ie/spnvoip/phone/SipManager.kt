@@ -30,6 +30,16 @@ data class CallUi(
     val notice: String? = null,   // short status line, e.g. "Transferring to 201…"
 )
 
+data class RecentCall(
+    val id: String,
+    val number: String,
+    val name: String,
+    val incoming: Boolean,
+    val missed: Boolean,
+    val startMs: Long,
+    val durationSec: Int,
+)
+
 /**
  * Owns the SIP engine and the single account.
  *
@@ -71,8 +81,11 @@ object SipManager {
 
         val factory = Factory.instance()
         factory.setDebugMode(false, TAG)
-        // null config path = nothing persisted by the engine; AccountStore is the source of truth.
-        core = factory.createCore(null, null, context)
+        // Engine config lives in app storage so call history (Recents) survives restarts.
+        // AccountStore stays the source of truth for the one account.
+        core = factory.createCore(java.io.File(context.filesDir, "linphonerc").absolutePath, null, context)
+        core.clearAccounts()       // never auto-register anything left over in the engine config
+        core.clearAllAuthInfo()
 
         core.isVideoCaptureEnabled = false
         core.isVideoDisplayEnabled = false
@@ -87,6 +100,27 @@ object SipManager {
 
         _account.value = store.load()
         _account.value?.let { applyToCore(it) }
+        refreshRecents()
+    }
+
+    // ---------- recents ----------
+
+    private val _recents = MutableStateFlow<List<RecentCall>>(emptyList())
+    val recents: StateFlow<List<RecentCall>> = _recents.asStateFlow()
+
+    private fun refreshRecents() {
+        _recents.value = core.callLogs.take(200).mapIndexed { i, log ->
+            val addr = log.remoteAddress
+            RecentCall(
+                id = log.callId ?: "log-$i-${log.startDate}",
+                number = addr.username ?: addr.asStringUriOnly(),
+                name = addr.displayName ?: "",
+                incoming = log.dir == Call.Dir.Incoming,
+                missed = log.dir == Call.Dir.Incoming && log.status == Call.Status.Missed,
+                startMs = log.startDate * 1000L,
+                durationSec = log.duration,
+            )
+        }
     }
 
     // ---------- account (exactly one) ----------
@@ -241,6 +275,8 @@ object SipManager {
                 else -> if (_account.value == null) RegStatus.NotConfigured else RegStatus.Offline
             }
         }
+
+        override fun onCallLogUpdated(core: Core, callLog: org.linphone.core.CallLog) = refreshRecents()
 
         // Progress of a REFER we sent. On success the PBX/remote ends our leg.
         override fun onTransferStateChanged(core: Core, transfered: Call, callState: Call.State?) {

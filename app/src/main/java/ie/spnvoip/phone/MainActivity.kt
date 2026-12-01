@@ -23,7 +23,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import ie.spnvoip.phone.ui.BottomTabs
+import ie.spnvoip.phone.ui.BrandHeader
 import ie.spnvoip.phone.ui.CallScreen
+import ie.spnvoip.phone.ui.RecentsScreen
+import ie.spnvoip.phone.ui.Tab
 import ie.spnvoip.phone.ui.SpnvoipTheme
 import ie.spnvoip.phone.ui.DialScreen
 import ie.spnvoip.phone.ui.SettingsScreen
@@ -45,7 +56,6 @@ class MainActivity : ComponentActivity() {
                 val reg by SipManager.registration.collectAsStateWithLifecycle()
                 val call by SipManager.call.collectAsStateWithLifecycle()
                 val account by SipManager.account.collectAsStateWithLifecycle()
-                var showSettings by remember { mutableStateOf(account == null) }
                 var askBattery by remember { mutableStateOf(false) }
 
                 // Once an account exists, ask (once) to be exempt from battery optimisation so
@@ -78,22 +88,48 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                when {
-                    call.phase != CallPhase.Idle -> CallScreen(call)
-                    showSettings -> SettingsScreen(
-                        current = account,
-                        onSave = {
-                            SipManager.saveAccount(it)
-                            SipService.start(this)
-                            showSettings = false
-                        },
-                        onRemove = {
-                            SipManager.removeAccount()
-                            SipService.stop(this)
-                        },
-                        onBack = if (account != null) ({ showSettings = false }) else null,
-                    )
-                    else -> DialScreen(reg = reg, onOpenSettings = { showSettings = true })
+                if (call.phase != CallPhase.Idle) {
+                    CallScreen(call)
+                } else {
+                    val recents by SipManager.recents.collectAsStateWithLifecycle()
+                    var tab by rememberSaveable { mutableStateOf(if (account == null) Tab.Settings else Tab.Keypad) }
+                    var number by rememberSaveable { mutableStateOf("") }
+                    var seenRecents by rememberSaveable { mutableStateOf(0L) }
+                    val missed = recents.count { it.missed && it.startMs > seenRecents }
+                    LaunchedEffect(account) { if (account == null) tab = Tab.Settings }
+                    LaunchedEffect(tab, recents.size) {
+                        if (tab == Tab.Recents) seenRecents = System.currentTimeMillis()
+                    }
+
+                    Scaffold(
+                        topBar = { BrandHeader(reg, account?.username) },
+                        bottomBar = { if (account != null) BottomTabs(tab, { tab = it }, missed) },
+                        containerColor = MaterialTheme.colorScheme.background,
+                    ) { pad ->
+                        Box(Modifier.padding(pad).fillMaxSize()) {
+                            when (tab) {
+                                Tab.Keypad -> DialScreen(reg, number) { number = it }
+                                Tab.Recents -> RecentsScreen(
+                                    recents,
+                                    onPick = { number = it; tab = Tab.Keypad },
+                                    onCall = { SipManager.dial(it) },
+                                )
+                                Tab.Settings -> SettingsScreen(
+                                    current = account,
+                                    onSave = {
+                                        SipManager.saveAccount(it)
+                                        SipService.start(this@MainActivity)
+                                        tab = Tab.Keypad
+                                    },
+                                    onRemove = {
+                                        SipManager.removeAccount()
+                                        SipService.stop(this@MainActivity)
+                                    },
+                                    onBack = null,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

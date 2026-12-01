@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Spnvoip</string>
+    <string name="app_name">SPN</string>
     <string name="settings">Settings</string>
     <string name="account">Account</string>
     <string name="username">Username / extension</string>
@@ -48,4 +48,11 @@
     <string name="battery_body">Android may close the app in the background, which drops the registration. Allow it to run unrestricted? This does not add battery use: the app does no work while idle.</string>
     <string name="allow">Allow</string>
     <string name="not_now">Not now</string>
+    <string name="brand_tagline">VoIP</string>
+    <string name="ext_label">Ext %1$s</string>
+    <string name="tab_keypad">Keypad</string>
+    <string name="tab_recents">Recents</string>
+    <string name="tab_recents_missed">Recents (%1$d)</string>
+    <string name="enter_number">Enter a number</string>
+    <string name="no_recents">No calls yet</string>
 </resources>
