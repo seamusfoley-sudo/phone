@@ -3,7 +3,7 @@ package ie.spnvoip.phone.ui
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Phone as P
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -142,7 +142,6 @@ private fun hasPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
 private fun loadContacts(context: Context): List<PhoneContact> {
-    val P = ContactsContract.CommonDataKinds.Phone
     val out = mutableListOf<PhoneContact>()
     runCatching {
         context.contentResolver.query(
