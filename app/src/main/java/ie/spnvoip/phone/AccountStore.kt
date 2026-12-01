@@ -11,8 +11,15 @@ data class AccountConfig(
     val domain: String,          // host or host:port
     val transport: Transport = Transport.TCP,
     val keepAliveSeconds: Int = DEFAULT_KEEPALIVE_TCP,
+    val registerExpirySeconds: Int = DEFAULT_REGISTER_EXPIRY,
+    val pickupCode: String = DEFAULT_PICKUP_CODE,               // group pickup: any ringing phone
+    val directedPickupPrefix: String = DEFAULT_DIRECTED_PREFIX, // + extension: one specific phone
 ) {
     companion object {
+        // FusionPBX / FreeSWITCH (and Asterisk/FreePBX) defaults: *8 = group intercept, **ext = intercept ext.
+        const val DEFAULT_REGISTER_EXPIRY = 3600
+        const val DEFAULT_PICKUP_CODE = "*8"
+        const val DEFAULT_DIRECTED_PREFIX = "**"
         // TCP/TLS NAT bindings live for minutes, so keep-alives can be sparse.
         const val DEFAULT_KEEPALIVE_TCP = 120
         // UDP NAT bindings often expire in 30-60 s, so UDP needs more frequent pings.
@@ -34,6 +41,9 @@ class AccountStore(context: Context) {
             transport = runCatching { Transport.valueOf(prefs.getString("transport", "TCP")!!) }
                 .getOrDefault(Transport.TCP),
             keepAliveSeconds = prefs.getInt("keepalive", AccountConfig.DEFAULT_KEEPALIVE_TCP),
+            registerExpirySeconds = prefs.getInt("expiry", AccountConfig.DEFAULT_REGISTER_EXPIRY),
+            pickupCode = prefs.getString("pickup", null) ?: AccountConfig.DEFAULT_PICKUP_CODE,
+            directedPickupPrefix = prefs.getString("dpickup", null) ?: AccountConfig.DEFAULT_DIRECTED_PREFIX,
         )
     }
 
@@ -45,6 +55,9 @@ class AccountStore(context: Context) {
             .putString("domain", cfg.domain)
             .putString("transport", cfg.transport.name)
             .putInt("keepalive", cfg.keepAliveSeconds)
+            .putInt("expiry", cfg.registerExpirySeconds)
+            .putString("pickup", cfg.pickupCode)
+            .putString("dpickup", cfg.directedPickupPrefix)
             .apply()
     }
 

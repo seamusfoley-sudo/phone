@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.RingVolume
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -86,8 +87,21 @@ fun DialScreen(reg: RegStatus, onOpenSettings: () -> Unit) {
 
             Spacer(Modifier.height(20.dp))
 
-            // Call + backspace
+            // Pickup + call + backspace
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // Pickup: empty = any ringing phone in your group; with a number = that extension.
+                Column(
+                    Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    IconButton(
+                        onClick = { SipManager.pickup(number); number = "" },
+                        enabled = reg == RegStatus.Registered,
+                    ) {
+                        Icon(Icons.Filled.RingVolume, stringResource(R.string.pickup))
+                    }
+                    Text(stringResource(R.string.pickup), style = MaterialTheme.typography.labelSmall)
+                }
                 FilledIconButton(
                     onClick = { SipManager.dial(number) },
                     enabled = number.isNotBlank() && reg == RegStatus.Registered,

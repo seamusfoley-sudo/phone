@@ -33,4 +33,19 @@
     <string name="status_offline">Offline</string>
     <string name="channel_status">Connection status</string>
     <string name="channel_incoming">Incoming calls</string>
+    <string name="transfer">Transfer</string>
+    <string name="transfer_to">Transfer to (extension or number)</string>
+    <string name="cancel">Cancel</string>
+    <string name="pickup">Pickup</string>
+    <string name="pickup_code">Group pickup code</string>
+    <string name="directed_pickup">Directed pickup prefix</string>
+    <string name="pickup_hint">Pickup with nothing typed answers any phone ringing in your call group. Type an extension first to answer that phone.</string>
+    <string name="register_expiry">Registration expiry (seconds)</string>
+    <string name="register_expiry_hint">How long each registration lasts before it is refreshed. 3600 = once an hour.</string>
+    <string name="reg_stats">Registered %1$d times since app start, last at %2$s</string>
+    <string name="reg_gap">%1$d s since previous</string>
+    <string name="battery_title">Keep calls coming in</string>
+    <string name="battery_body">Android may close the app in the background, which drops the registration. Allow it to run unrestricted? This does not add battery use: the app does no work while idle.</string>
+    <string name="allow">Allow</string>
+    <string name="not_now">Not now</string>
 </resources>

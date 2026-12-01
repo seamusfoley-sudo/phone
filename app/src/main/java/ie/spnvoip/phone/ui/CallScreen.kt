@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -16,6 +18,10 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.SwapCalls
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
@@ -36,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ie.spnvoip.phone.CallPhase
@@ -47,6 +54,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun CallScreen(call: CallUi) {
     var showKeypad by remember { mutableStateOf(false) }
+    var showTransfer by remember { mutableStateOf(false) }
+    var transferTo by remember { mutableStateOf("") }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     // Ticks only while a call is connected and this screen is visible.
@@ -73,6 +82,10 @@ fun CallScreen(call: CallUi) {
             Text(call.remote, fontSize = 30.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             Spacer(Modifier.height(8.dp))
             Text(subtitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            call.notice?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            }
 
             Spacer(Modifier.weight(1f))
 
@@ -82,17 +95,46 @@ fun CallScreen(call: CallUi) {
                     RoundButton(Icons.Filled.Call, CallGreen, stringResource(R.string.answer)) { SipManager.answer() }
                 }
             } else if (call.phase != CallPhase.Ended) {
-                if (showKeypad) {
+                if (showTransfer && call.phase == CallPhase.Active) {
+                    OutlinedTextField(
+                        value = transferTo,
+                        onValueChange = { v -> transferTo = v.filter { it.isLetterOrDigit() || it in "*#+@._-" } },
+                        label = { Text(stringResource(R.string.transfer_to)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TextButton(onClick = { showTransfer = false; transferTo = "" }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                        Button(
+                            onClick = { if (SipManager.transfer(transferTo)) showTransfer = false },
+                            enabled = transferTo.isNotBlank() && !call.transferring,
+                        ) { Text(stringResource(R.string.transfer)) }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                } else if (showKeypad) {
                     Dialpad(onKey = { SipManager.sendDtmf(it.first()) })
                     Spacer(Modifier.height(24.dp))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Toggle(if (call.muted) Icons.Filled.MicOff else Icons.Filled.Mic, call.muted, stringResource(R.string.mute)) {
                         SipManager.toggleMute()
                     }
-                    Toggle(Icons.Filled.Dialpad, showKeypad, stringResource(R.string.keypad)) { showKeypad = !showKeypad }
+                    Toggle(Icons.Filled.Dialpad, showKeypad, stringResource(R.string.keypad)) {
+                        showKeypad = !showKeypad
+                        if (showKeypad) showTransfer = false
+                    }
                     Toggle(Icons.AutoMirrored.Filled.VolumeUp, call.speaker, stringResource(R.string.speaker)) {
                         SipManager.toggleSpeaker()
+                    }
+                    if (call.phase == CallPhase.Active) {
+                        Toggle(Icons.Filled.SwapCalls, showTransfer, stringResource(R.string.transfer)) {
+                            showTransfer = !showTransfer
+                            if (showTransfer) showKeypad = false
+                        }
                     }
                 }
                 Spacer(Modifier.height(36.dp))

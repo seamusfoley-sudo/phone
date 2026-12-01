@@ -26,6 +26,8 @@ data class CallUi(
     val connectedAt: Long = 0L,
     val muted: Boolean = false,
     val speaker: Boolean = false,
+    val transferring: Boolean = false,
+    val notice: String? = null,   // short status line, e.g. "Transferring to 201…"
 )
 
 /**
@@ -44,7 +46,6 @@ data class CallUi(
  */
 object SipManager {
     private const val TAG = "Spnvoip"
-    private const val REGISTER_EXPIRY_SECONDS = 3600
 
     lateinit var core: Core
         private set
@@ -52,6 +53,11 @@ object SipManager {
 
     private val _reg = MutableStateFlow(RegStatus.NotConfigured)
     val registration: StateFlow<RegStatus> = _reg.asStateFlow()
+
+    /** Successful REGISTERs since the app started, for spotting re-registration loops. */
+    data class RegStats(val count: Int = 0, val lastAt: Long = 0L, val previousAt: Long = 0L)
+    private val _regStats = MutableStateFlow(RegStats())
+    val regStats: StateFlow<RegStats> = _regStats.asStateFlow()
 
     private val _call = MutableStateFlow(CallUi())
     val call: StateFlow<CallUi> = _call.asStateFlow()
@@ -123,7 +129,7 @@ object SipManager {
             }
         }
         params.isRegisterEnabled = true
-        params.expires = REGISTER_EXPIRY_SECONDS
+        params.expires = cfg.registerExpirySeconds
         params.isPublishEnabled = false
         params.pushNotificationAllowed = false
         params.remotePushNotificationAllowed = false
@@ -154,6 +160,29 @@ object SipManager {
         params.mediaEncryption = MediaEncryption.None
         params.isVideoEnabled = false
         core.inviteAddressWithParams(address, params)
+    }
+
+    /**
+     * Call pickup via PBX feature code.
+     * Blank target  -> group pickup code (answers any phone ringing in your pickup group).
+     * Extension     -> directed pickup prefix + extension (answers that phone).
+     */
+    fun pickup(target: String) {
+        val cfg = _account.value ?: return
+        val ext = target.trim()
+        dial(if (ext.isEmpty()) cfg.pickupCode else cfg.directedPickupPrefix + ext)
+    }
+
+    /** Blind transfer (SIP REFER): the PBX connects the caller to [target] and our leg ends. */
+    fun transfer(target: String): Boolean {
+        val c = core.currentCall ?: return false
+        val address = core.interpretUrl(target.trim(), false) ?: return false
+        if (c.transferTo(address) != 0) {
+            _call.value = _call.value.copy(transferring = false, notice = "Transfer failed")
+            return false
+        }
+        _call.value = _call.value.copy(transferring = true, notice = "Transferring to ${target.trim()}…")
+        return true
     }
 
     fun answer() {
@@ -194,11 +223,37 @@ object SipManager {
             core: Core, account: Account, state: RegistrationState?, message: String
         ) {
             Log.i(TAG, "Registration: $state $message")
+            if (state == RegistrationState.Ok) {
+                val s = _regStats.value
+                _regStats.value = s.copy(
+                    count = s.count + 1,
+                    previousAt = s.lastAt,
+                    lastAt = System.currentTimeMillis(),
+                )
+            }
             _reg.value = when (state) {
                 RegistrationState.Ok -> RegStatus.Registered
-                RegistrationState.Progress, RegistrationState.Refreshing -> RegStatus.Connecting
+                // A routine refresh is not a loss of registration; keep showing Registered.
+                RegistrationState.Refreshing ->
+                    if (_reg.value == RegStatus.Registered) RegStatus.Registered else RegStatus.Connecting
+                RegistrationState.Progress -> RegStatus.Connecting
                 RegistrationState.Failed -> RegStatus.Failed
                 else -> if (_account.value == null) RegStatus.NotConfigured else RegStatus.Offline
+            }
+        }
+
+        // Progress of a REFER we sent. On success the PBX/remote ends our leg.
+        override fun onTransferStateChanged(core: Core, transfered: Call, callState: Call.State?) {
+            when (callState) {
+                Call.State.Connected -> {
+                    _call.value = _call.value.copy(transferring = false, notice = "Transferred")
+                    if (transfered.state != Call.State.End && transfered.state != Call.State.Released) {
+                        transfered.terminate()
+                    }
+                }
+                Call.State.Error ->
+                    _call.value = _call.value.copy(transferring = false, notice = "Transfer failed")
+                else -> Unit
             }
         }
 
