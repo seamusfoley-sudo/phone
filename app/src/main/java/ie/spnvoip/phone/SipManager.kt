@@ -143,6 +143,15 @@ object SipManager {
     }
 
     private fun applyToCore(cfg: AccountConfig) {
+        try {
+            applyToCoreUnsafe(cfg)
+        } catch (e: Exception) {
+            Log.e(TAG, "Account setup failed", e)
+            _reg.value = RegStatus.Failed
+        }
+    }
+
+    private fun applyToCoreUnsafe(cfg: AccountConfig) {
         // Single-account rule: wipe anything that exists before adding the new one.
         core.clearAccounts()
         core.clearAllAuthInfo()
@@ -170,9 +179,8 @@ object SipManager {
                 route.setUriParam("lr", null)
                 params.setRoutesAddresses(arrayOf(route))
             }
-        } else {
-            params.setRoutesAddresses(null)
         }
+        // (No proxy: leave routes unset. Passing null here aborts the native SIP engine.)
         params.isRegisterEnabled = true
         params.expires = cfg.registerExpirySeconds
         params.isPublishEnabled = false
