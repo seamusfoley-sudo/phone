@@ -155,12 +155,23 @@ object SipManager {
         val auth = factory.createAuthInfo(cfg.username, null, cfg.password, null, null, host, null)
         val params = core.createAccountParams()
         params.identityAddress = factory.createAddress("sip:${cfg.username}@$host")
-        params.serverAddress = factory.createAddress("sip:${cfg.domain}")?.apply {
-            transport = when (cfg.transport) {
-                Transport.TCP -> TransportType.Tcp
-                Transport.UDP -> TransportType.Udp
-                Transport.TLS -> TransportType.Tls
+        val tt = when (cfg.transport) {
+            Transport.TCP -> TransportType.Tcp
+            Transport.UDP -> TransportType.Udp
+            Transport.TLS -> TransportType.Tls
+        }
+        // Registrar: requests are addressed to the account's domain...
+        params.serverAddress = factory.createAddress("sip:${cfg.domain}")?.apply { transport = tt }
+        // ...but, with an outbound proxy set, physically sent via the proxy (e.g. an SBC).
+        val proxy = cfg.outboundProxy.trim().removePrefix("sip:").removePrefix("sips:")
+        if (proxy.isNotEmpty()) {
+            factory.createAddress("sip:$proxy")?.let { route ->
+                route.transport = tt
+                route.setUriParam("lr", null)
+                params.setRoutesAddresses(arrayOf(route))
             }
+        } else {
+            params.setRoutesAddresses(null)
         }
         params.isRegisterEnabled = true
         params.expires = cfg.registerExpirySeconds

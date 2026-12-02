@@ -14,6 +14,7 @@ data class AccountConfig(
     val registerExpirySeconds: Int = DEFAULT_REGISTER_EXPIRY,
     val pickupCode: String = DEFAULT_PICKUP_CODE,               // group pickup: any ringing phone
     val directedPickupPrefix: String = DEFAULT_DIRECTED_PREFIX, // + extension: one specific phone
+    val outboundProxy: String = "",  // optional host or host:port; REGISTER/INVITE are routed via it
 ) {
     companion object {
         // FusionPBX / FreeSWITCH (and Asterisk/FreePBX) defaults: *8 = group intercept, **ext = intercept ext.
@@ -44,6 +45,7 @@ class AccountStore(context: Context) {
             registerExpirySeconds = prefs.getInt("expiry", AccountConfig.DEFAULT_REGISTER_EXPIRY),
             pickupCode = prefs.getString("pickup", null) ?: AccountConfig.DEFAULT_PICKUP_CODE,
             directedPickupPrefix = prefs.getString("dpickup", null) ?: AccountConfig.DEFAULT_DIRECTED_PREFIX,
+            outboundProxy = prefs.getString("proxy", "") ?: "",
         )
     }
 
@@ -58,6 +60,7 @@ class AccountStore(context: Context) {
             .putInt("expiry", cfg.registerExpirySeconds)
             .putString("pickup", cfg.pickupCode)
             .putString("dpickup", cfg.directedPickupPrefix)
+            .putString("proxy", cfg.outboundProxy)
             .apply()
     }
 

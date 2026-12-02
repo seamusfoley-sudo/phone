@@ -87,8 +87,9 @@ fun SettingsScreen(
     var directedPrefix by rememberSaveable {
         mutableStateOf(current?.directedPickupPrefix ?: AccountConfig.DEFAULT_DIRECTED_PREFIX)
     }
+    var proxy by rememberSaveable { mutableStateOf(current?.outboundProxy ?: "") }
     val stats by SipManager.regStats.collectAsStateWithLifecycle()
-    var showAdvanced by rememberSaveable { mutableStateOf(false) }
+    var showAdvanced by rememberSaveable { mutableStateOf(!current?.outboundProxy.isNullOrBlank()) }
 
     val valid = username.isNotBlank() && domain.isNotBlank()
 
@@ -138,6 +139,7 @@ fun SettingsScreen(
                                 (expiry.toIntOrNull() ?: AccountConfig.DEFAULT_REGISTER_EXPIRY).coerceIn(60, 86400),
                                 pickupCode.ifBlank { AccountConfig.DEFAULT_PICKUP_CODE },
                                 directedPrefix.ifBlank { AccountConfig.DEFAULT_DIRECTED_PREFIX },
+                                proxy.trim(),
                             )
                         )
                     },
@@ -172,6 +174,9 @@ fun SettingsScreen(
 
                 if (showAdvanced) {
                     Column(Modifier.fillMaxWidth()) {
+                        SmallField(R.string.outbound_proxy, proxy, { proxy = it.trim() }, KeyboardType.Uri,
+                            R.string.outbound_proxy_hint)
+                        Spacer(Modifier.height(6.dp))
                         Text(stringResource(R.string.transport), style = MaterialTheme.typography.labelLarge)
                         Spacer(Modifier.height(6.dp))
                         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

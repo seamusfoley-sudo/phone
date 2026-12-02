@@ -71,4 +71,6 @@
     <string name="search_contacts">Search contacts</string>
     <string name="no_contacts">No contacts found</string>
     <string name="contacts_permission">Allow access to your contacts to call them from SPN.</string>
+    <string name="outbound_proxy">Outbound proxy (optional)</string>
+    <string name="outbound_proxy_hint">e.g. sbc.example.com:5060. Leave blank to connect straight to the server. Uses the transport chosen below.</string>
 </resources>
